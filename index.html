@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Omi Pavers — Sales Dashboard</title>
+  <link rel="stylesheet" href="styles.css" />
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+</head>
+<body>
+
+  <!-- Sidebar -->
+  <aside class="sidebar">
+    <div class="sidebar-logo">
+      <div class="logo-icon">OP</div>
+      <span>Omi Pavers</span>
+    </div>
+    <nav class="sidebar-nav">
+      <a href="#" class="nav-item active">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/></svg>
+        Dashboard
+      </a>
+      <a href="#" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+        Orders
+      </a>
+      <a href="#" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+        Customers
+      </a>
+      <a href="#" class="nav-item">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        Reports
+      </a>
+    </nav>
+    <div class="sidebar-footer">
+      <div class="user-avatar">AO</div>
+      <div class="user-info">
+        <span class="user-name">Admin</span>
+        <span class="user-role">Sales Manager</span>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Main content -->
+  <main class="main">
+
+    <!-- Header -->
+    <header class="header">
+      <div>
+        <h1 class="page-title">Sales Dashboard</h1>
+        <p class="page-subtitle">May 2026 · All figures in USD</p>
+      </div>
+      <div class="header-actions">
+        <select class="period-select" id="periodSelect">
+          <option value="2026">2026 YTD</option>
+          <option value="2025">2025</option>
+          <option value="2024">2024</option>
+        </select>
+        <button class="btn-export" onclick="exportCSV()">Export CSV</button>
+      </div>
+    </header>
+
+    <!-- KPI Cards -->
+    <section class="kpi-grid">
+      <div class="kpi-card">
+        <div class="kpi-label">Total Revenue (YTD)</div>
+        <div class="kpi-value" id="kpiRevenue">$0</div>
+        <div class="kpi-badge positive" id="kpiRevenueBadge">+0%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Orders This Month</div>
+        <div class="kpi-value" id="kpiOrders">0</div>
+        <div class="kpi-badge positive" id="kpiOrdersBadge">+0%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Avg. Order Value</div>
+        <div class="kpi-value" id="kpiAOV">$0</div>
+        <div class="kpi-badge positive" id="kpiAOVBadge">+0%</div>
+      </div>
+      <div class="kpi-card">
+        <div class="kpi-label">Active Customers</div>
+        <div class="kpi-value" id="kpiCustomers">0</div>
+        <div class="kpi-badge positive" id="kpiCustomersBadge">+0%</div>
+      </div>
+    </section>
+
+    <!-- Charts row -->
+    <section class="charts-row">
+      <div class="chart-card wide">
+        <div class="chart-header">
+          <h2 class="chart-title">Monthly Revenue</h2>
+          <span class="chart-subtitle" id="revenueChartSubtitle"></span>
+        </div>
+        <canvas id="revenueChart"></canvas>
+      </div>
+      <div class="chart-card narrow">
+        <div class="chart-header">
+          <h2 class="chart-title">Sales by Product</h2>
+          <span class="chart-subtitle">YTD breakdown</span>
+        </div>
+        <canvas id="productChart"></canvas>
+        <div class="chart-legend" id="productLegend"></div>
+      </div>
+    </section>
+
+    <!-- Bottom row -->
+    <section class="bottom-row">
+
+      <!-- Top Customers -->
+      <div class="table-card narrow-table">
+        <div class="table-header">
+          <h2 class="chart-title">Top Customers</h2>
+          <span class="chart-subtitle">By revenue, YTD</span>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>#</th>
+              <th>Customer</th>
+              <th>Orders</th>
+              <th>Revenue</th>
+            </tr>
+          </thead>
+          <tbody id="customersBody"></tbody>
+        </table>
+      </div>
+
+      <!-- Recent Orders -->
+      <div class="table-card wide-table">
+        <div class="table-header">
+          <h2 class="chart-title">Recent Orders</h2>
+          <div class="filter-row">
+            <button class="filter-btn active" onclick="filterOrders('all', this)">All</button>
+            <button class="filter-btn" onclick="filterOrders('Pending', this)">Pending</button>
+            <button class="filter-btn" onclick="filterOrders('Delivered', this)">Delivered</button>
+            <button class="filter-btn" onclick="filterOrders('Invoiced', this)">Invoiced</button>
+          </div>
+        </div>
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Order #</th>
+              <th>Customer</th>
+              <th>Product</th>
+              <th>Qty (sqft)</th>
+              <th>Amount</th>
+              <th>Date</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="ordersBody"></tbody>
+        </table>
+      </div>
+
+    </section>
+
+  </main>
+
+  <script src="app.js"></script>
+</body>
+</html>
